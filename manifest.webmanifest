@@ -1,0 +1,39 @@
+{
+  "name": "ROM \u00b7 Route & Order Management",
+  "short_name": "ROM",
+  "description": "Auftr\u00e4ge, Belege und Abrechnung f\u00fcr \u00dcberf\u00fchrungsfahrer",
+  "lang": "de",
+  "start_url": "/rom/",
+  "scope": "/rom/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F6FA",
+  "theme_color": "#F5F6FA",
+  "icons": [
+    {
+      "src": "/rom/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/rom/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/rom/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "/rom/",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "business",
+    "productivity"
+  ]
+}
