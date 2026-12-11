@@ -1,5 +1,5 @@
 // Offline support: the app shell and the OCR engine are cached on first visit; everything else same-origin is cached as it is used.
-const CACHE = 'drive-ops-v59';
+const CACHE = 'drive-ops-v60';
 // the database, sign-in and stored files must always be fetched fresh: a saved answer would show old data, also to the next person on this device
 const API = /\/(auth|rest|storage|realtime|functions)\/v1\//;
 const PRECACHE = ['/rom/', '/rom/manifest.webmanifest', '/rom/icon-192.png', '/rom/icon-512.png', '/rom/apple-touch-icon.png',
@@ -27,4 +27,15 @@ self.addEventListener('fetch', (e) => {
     if (res.ok && !(wantsScript && /text\/html/.test(ct))) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(r, copy)); }
     return res;
   })));
+});
+
+// Push messages (also when the app is closed): the server sends {title, body, tag}; a tap opens (or brings forward) the app
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { /* plain text */ }
+  e.waitUntil(self.registration.showNotification(d.title || 'ROM', { body: d.body || '', tag: d.tag, icon: '/rom/icon-192.png', badge: '/rom/icon-192.png' }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => (cs.length ? cs[0].focus() : self.clients.openWindow('/rom/'))));
 });
