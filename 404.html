@@ -18,11 +18,19 @@
       body { overflow: hidden; margin: 0; }
       #root { display: flex; height: 100%; flex: 1; }
       input, textarea { font-size: 16px; } /* stops iOS from zooming into fields */
+      /* the spinning logo while the app loads (also after every refresh); the app replaces it once it runs */
+      #boot { flex: 1; display: flex; align-items: center; justify-content: center; }
+      .boot-box { width: 132px; height: 132px; overflow: hidden; }
+      .boot-y { width: 600%; height: 600%; animation: boot-y 1.8s steps(6) infinite; }
+      .boot-y img { display: block; width: 100%; height: 100%; animation: boot-x .3s steps(6) infinite; }
+      @keyframes boot-x { to { transform: translateX(-100%); } }
+      @keyframes boot-y { to { transform: translateY(-100%); } }
+      @media (prefers-reduced-motion: reduce) { .boot-y, .boot-y img { animation: none; } }
     </style>
   <link rel="icon" href="/rom/favicon.ico"/></head>
   <body>
     <noscript>Diese App braucht JavaScript.</noscript>
-    <div id="root"></div>
-  <script src="/rom/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/rom/_expo/static/js/web/__common-5d84615fbddf384876745168cd5be752.js" defer></script><script src="/rom/_expo/static/js/web/index-4cc2e0c94b8887beccc162738fe5b651.js" defer></script>
+    <div id="root"><div id="boot"><div class="boot-box"><div class="boot-y"><img src="/rom/logo-spin.webp" alt="ROM" /></div></div></div></div>
+  <script src="/rom/_expo/static/js/web/__expo-metro-runtime-8c088df87a31e4e6accd81c554ec290d.js" defer></script><script src="/rom/_expo/static/js/web/__common-570eb6abdbec77856a6c7cc0778b8662.js" defer></script><script src="/rom/_expo/static/js/web/index-17ddaf29c69bc7a100711aa9f369b656.js" defer></script>
 </body>
 </html>

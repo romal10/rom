@@ -1,8 +1,8 @@
 // Offline support: the app shell and the OCR engine are cached on first visit; everything else same-origin is cached as it is used.
-const CACHE = 'drive-ops-v80';
+const CACHE = 'drive-ops-v81';
 // the database, sign-in and stored files must always be fetched fresh: a saved answer would show old data, also to the next person on this device
 const API = /\/(auth|rest|storage|realtime|functions)\/v1\//;
-const PRECACHE = ['/rom/', '/rom/manifest.webmanifest', '/rom/icon-192.png', '/rom/icon-512.png', '/rom/apple-touch-icon.png',
+const PRECACHE = ['/rom/', '/rom/manifest.webmanifest', '/rom/icon-192.png', '/rom/icon-512.png', '/rom/apple-touch-icon.png', '/rom/logo-spin.webp',
   '/rom/ocr/worker.min.js', '/rom/ocr/tesseract-core-lstm.wasm.js', '/rom/ocr/tesseract-core-simd-lstm.wasm.js', '/rom/ocr/tesseract-core-relaxedsimd-lstm.wasm.js', '/rom/ocr/deu.traineddata.gz'];
 
 self.addEventListener('install', (e) => {
