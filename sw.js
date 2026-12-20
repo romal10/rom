@@ -1,5 +1,5 @@
 // Offline support: the app shell and the OCR engine are cached on first visit; everything else same-origin is cached as it is used.
-const CACHE = 'drive-ops-v1.16';
+const CACHE = 'drive-ops-v1.17';
 // the database, sign-in and stored files must always be fetched fresh: a saved answer would show old data, also to the next person on this device
 const API = /\/(auth|rest|storage|realtime|functions)\/v1\//;
 const PRECACHE = ['/rom/', '/rom/manifest.webmanifest', '/rom/icon-192.png', '/rom/icon-512.png', '/rom/apple-touch-icon.png', '/rom/logo-spin.webp',
@@ -9,7 +9,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.allSettled(PRECACHE.map((u) => c.add(u)))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== 'rom-badge').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const r = e.request;
@@ -29,11 +29,30 @@ self.addEventListener('fetch', (e) => {
   })));
 });
 
+// the red number on the app icon while the app is closed: count on from what the app showed last
+const BADGE_KEY = 'https://badge.rom.invalid/count'; // the same key as in src/services/alerts.ts (never requested over the network)
+async function countUp() {
+  try {
+    if (!self.navigator.setAppBadge) return;
+    const c = await caches.open('rom-badge');
+    const hit = await c.match(BADGE_KEY);
+    const last = hit ? await hit.text() : '0';
+    if (last === 'off') return;
+    const n = (Number(last) || 0) + 1;
+    await c.put(BADGE_KEY, new Response(String(n)));
+    await self.navigator.setAppBadge(n);
+  } catch (_) { /* no badge on this device */ }
+}
+
 // Push messages (also when the app is closed): the server sends {title, body, tag}; a tap opens (or brings forward) the app
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { /* plain text */ }
-  e.waitUntil(self.registration.showNotification(d.title || 'ROM', { body: d.body || '', tag: d.tag, icon: '/rom/icon-192.png', badge: '/rom/icon-192.png' }));
+  const call = String(d.tag || '').startsWith('call-');
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'ROM', { body: d.body || '', tag: d.tag, icon: '/rom/icon-192.png', badge: '/rom/icon-192.png', requireInteraction: call, ...(call ? { vibrate: [400, 200, 400, 200, 400] } : {}) }),
+    countUp(),
+  ]));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
